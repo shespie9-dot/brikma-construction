@@ -11,7 +11,6 @@ window.REALISATIONS = [
   { type: 'photo', src: 'images/realisations/mur-brique-arriere-apres.jpg', thumb: 'images/realisations/mur-brique-arriere-apres-min.jpg', titre: 'Mur de brique arrière refait', ville: '', secteur: '' },
   { type: 'photo', src: 'images/realisations/pose-brique-neuve.jpg', thumb: 'images/realisations/pose-brique-neuve-min.jpg', titre: 'Pose de brique neuve', ville: '', secteur: '' },
   { type: 'photo', src: 'images/realisations/reparation-pierre-ancrages.jpg', thumb: 'images/realisations/reparation-pierre-ancrages-min.jpg', titre: 'Réparation de pierre de taille avec ancrages', ville: '', secteur: '' },
-  { type: 'photo', src: 'images/realisations/renovation-facade-multiplex.jpg', thumb: 'images/realisations/renovation-facade-multiplex-min.jpg', titre: 'Rénovation de façade de multiplex', ville: '', secteur: '' },
   { type: 'photo', src: 'images/realisations/rejointoiement-mur-brique.jpg', thumb: 'images/realisations/rejointoiement-mur-brique-min.jpg', titre: "Rejointoiement d'un mur de brique", ville: '', secteur: '' },
   { type: 'photo', src: 'images/realisations/pose-pierre-maison-neuve.jpg', thumb: 'images/realisations/pose-pierre-maison-neuve-min.jpg', titre: 'Pose de pierre sur maison neuve', ville: '', secteur: '' },
   { type: 'photo', src: 'images/realisations/remplacement-pierres-corniche.jpg', thumb: 'images/realisations/remplacement-pierres-corniche-min.jpg', titre: 'Remplacement de pierres sous la corniche', ville: '', secteur: '' },
