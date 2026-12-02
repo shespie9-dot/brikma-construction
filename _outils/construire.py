@@ -42,6 +42,10 @@ def icon(name):
         "joint": '<path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 6v6M16 12v6"/>',
         "lintel": '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M6 8v12M18 8v12M6 20h12"/>',
         "menu": '<path d="M3 6h18M3 12h18M3 18h18"/>',
+        "arrow": '<path d="M7 17L17 7M8 7h9v9"/>',
+        "bolt": '<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',
+        "broom": '<path d="M14 4l6 6M4 20l7-7M9.5 11.5l3 3-4.5 5.5-6-1 1-6z"/>',
+        "ruler": '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
         "star": '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
     }
     return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -213,6 +217,10 @@ PROCESS = [
     ("Réalisation", "Travaux soignés, chantier propre et suivi régulier jusqu'à la remise des clés."),
 ]
 
+SECTEUR_PHOTO = {"laval": "mur-brique-arriere-apres", "montreal": "restauration-pierre-fenetre",
+                 "ouest-de-montreal": "pose-brique-neuve", "rive-nord": "pose-pierre-maison-neuve",
+                 "lanaudiere": "refection-mur-brique-echafaudage"}
+
 # ---------------------------------------------------------------- morceaux communs
 def head(title, desc, path, base, extra_ld):
     url = SITE + path
@@ -238,13 +246,13 @@ def head(title, desc, path, base, extra_ld):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#16181b">
+<meta name="theme-color" content="#17212b">
 <link rel="icon" href="{base}images/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="{base}images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{base}css/style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{base}css/style.css?v=3">
 {lds}
 </head>"""
 
@@ -297,8 +305,8 @@ def header(base, current=""):
 <a class="sr-only" href="#contenu">Aller au contenu</a>
 <div class="topbar">
   <div class="container topbar-inner">
-    <span class="topbar-zones">Laval · Montréal · Ouest-de-Montréal · Rive-Nord · Lanaudière — Licence RBQ {RBQ}</span>
-    <a href="tel:{TEL_LINK}">Appelez-nous : {TEL}</a>
+    <span class="topbar-item">{icon("clock")} Lun – ven : 7 h à 18 h · Sam : 8 h à 14 h</span>
+    <span class="topbar-item topbar-zones">{icon("pin")} Laval · Montréal · Ouest-de-Montréal · Rive-Nord · Lanaudière</span>
   </div>
 </div>
 <header class="site-header">
@@ -307,7 +315,7 @@ def header(base, current=""):
     <nav class="nav" aria-label="Navigation principale">
       {nav}
     </nav>
-    <a href="{base}#contact" class="btn btn-primary header-cta">Soumission gratuite</a>
+    <a href="tel:{TEL_LINK}" class="btn btn-primary header-cta">{icon("phone")} {TEL}</a>
     <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-nav">{icon("menu")}</button>
   </div>
 </header>
@@ -368,8 +376,8 @@ def footer(base):
   <button class="lightbox-close" aria-label="Fermer">&times;</button>
   <div class="lightbox-content"></div>
 </div>
-<script src="{base}js/realisations.js?v=2"></script>
-<script src="{base}js/main.js?v=2" defer></script>
+<script src="{base}js/realisations.js?v=3"></script>
+<script src="{base}js/main.js?v=3" defer></script>
 </body>
 </html>
 """
@@ -378,10 +386,10 @@ def footer(base):
 def media_section(secteur=None, titre="Nos chantiers en photos et en vidéos", sous=None):
     data = f' data-secteur="{secteur}"' if secteur else ""
     sous = sous or "Des photos et des vidéos de nos chantiers : avant, pendant et après les travaux."
-    return f"""<section id="realisations" class="stone">
+    return f"""<section id="realisations" class="light">
   <div class="container">
     <div class="section-head center reveal">
-      <span class="eyebrow">Réalisations</span>
+      <span class="pill">Réalisations</span>
       <h2>{titre}</h2>
       <p>{sous}</p>
     </div>
@@ -399,19 +407,17 @@ def contact_section():
     options = ["Rénovation résidentielle", "Rénovation commerciale", "Construction neuve ou agrandissement",
                "Petit bâtiment commercial", "Briquetage / maçonnerie", "Pierre ou crépi", "Cheminée, joints ou linteaux", "Autre"]
     opts = "\n              ".join(f"<option>{o}</option>" for o in options)
-    return f"""<section id="contact" class="dark">
-  <div class="container contact-grid">
+    return f"""<section id="contact">
+  <div class="container"><div class="contact-wrap"><div class="contact-grid">
     <div class="reveal">
-      <span class="eyebrow">Nous joindre</span>
-      <div class="section-head" style="margin-bottom:0">
-        <h2>Parlons de votre projet</h2>
-        <p>Remplissez le formulaire ou appelez-nous. Nous répondons en 24 heures ouvrables et la soumission sur place est gratuite.</p>
-      </div>
+      <span class="pill pill-dark">Nous joindre</span>
+      <h2>Parlons de votre projet</h2>
+      <p class="lead">Remplissez le formulaire ou appelez-nous. Nous répondons en 24 heures ouvrables et la soumission sur place est gratuite.</p>
       <ul class="contact-list">
-        <li><span class="contact-icon">{icon("phone")}</span><div><strong>Téléphone</strong><a href="tel:{TEL_LINK}">{TEL}</a></div></li>
-        <li><span class="contact-icon">{icon("mail")}</span><div><strong>Courriel</strong><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
-        <li><span class="contact-icon">{icon("pin")}</span><div><strong>Secteurs</strong><span>Laval · Montréal · Ouest-de-Montréal · Rive-Nord · Lanaudière</span></div></li>
-        <li><span class="contact-icon">{icon("clock")}</span><div><strong>Heures</strong><span>Lun – ven : 7 h à 18 h · Sam : 8 h à 14 h</span></div></li>
+        <li><span class="round-icon">{icon("phone")}</span><div><strong>Téléphone</strong><a href="tel:{TEL_LINK}">{TEL}</a></div></li>
+        <li><span class="round-icon">{icon("mail")}</span><div><strong>Courriel</strong><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
+        <li><span class="round-icon">{icon("pin")}</span><div><strong>Secteurs</strong><span>Laval · Montréal · Ouest-de-Montréal · Rive-Nord · Lanaudière</span></div></li>
+        <li><span class="round-icon">{icon("clock")}</span><div><strong>Heures</strong><span>Lun – ven : 7 h à 18 h · Sam : 8 h à 14 h</span></div></li>
       </ul>
     </div>
     <div class="form-card reveal">
@@ -444,18 +450,18 @@ def contact_section():
         <p class="form-legal">Vos coordonnées servent seulement à répondre à votre demande.</p>
       </form>
     </div>
-  </div>
+  </div></div></div>
 </section>"""
 
 
 def zones_section(base, exclude=None):
     cards = "\n      ".join(
-        f'<a class="zone-card reveal" href="{base}secteurs/{s["slug"]}/"><h3>{s["nom"]}</h3><p>{s["carte"]}</p><span class="more">Voir le secteur →</span></a>'
+        f'<a class="zone-card reveal" href="{base}secteurs/{s["slug"]}/"><span class="round-icon">{icon("pin")}</span><h3>{s["nom"]}</h3><p>{s["carte"]}</p><span class="more">Voir le secteur →</span></a>'
         for s in SECTEURS if s["slug"] != exclude)
-    return f"""<section id="secteurs">
+    return f"""<section id="secteurs" class="cream">
   <div class="container">
     <div class="section-head center reveal">
-      <span class="eyebrow">Secteurs desservis</span>
+      <span class="pill">Secteurs desservis</span>
       <h2>{"Nous travaillons aussi dans ces secteurs" if exclude else "Du Grand Montréal à Lanaudière"}</h2>
       <p>Une même équipe et un même suivi, que votre projet soit en ville ou en banlieue.</p>
     </div>
@@ -471,7 +477,7 @@ def faq_block(faq, titre="Questions fréquentes"):
     return f"""<section id="faq">
   <div class="container faq-grid">
     <div class="section-head reveal">
-      <span class="eyebrow">FAQ</span>
+      <span class="pill">FAQ</span>
       <h2>{titre}</h2>
       <p>Une autre question ? Appelez-nous au <a href="tel:{TEL_LINK}">{TEL}</a>.</p>
     </div>
@@ -489,67 +495,112 @@ def service_cards(items):
 
 
 # ---------------------------------------------------------------- pages
+SERVICES_PHOTO = [
+    ("home", "Rénovation résidentielle et commerciale", "Cuisines, salles de bain, sous-sols, locaux commerciaux : nous gérons tout le chantier.", "cloisons-acier"),
+    ("build", "Construction neuve et agrandissement", "Maisons, agrandissements, garages et petits bâtiments commerciaux, conformes au Code.", "mur-blocs-beton"),
+    ("brick", "Briquetage", "Pose et remplacement de brique, façades complètes, mortier adapté à notre climat.", "pose-brique-neuve"),
+    ("stone", "Pierre naturelle et de taille", "Restauration, ancrages, corniches, parements et murets en pierre.", "reparation-pierre-ancrages"),
+    ("joint", "Joints et rejointoiement", "Rejointoiement complet ou partiel pour arrêter les infiltrations d'eau.", "rejointoiement-mur-brique"),
+    ("lintel", "Linteaux, cheminées et solins", "Linteaux rouillés, cheminées, couronnements et solins remplacés dans les règles.", "remplacement-linteau-brique"),
+]
+SERVICES_AUSSI = [("plan", "Gestion de projet"), ("team", "Coordination des sous-traitants"), ("expand", "Rénovation extérieure"),
+                  ("trowel", "Crépi et stucco"), ("chimney", "Cheminées"), ("store", "Petits bâtiments commerciaux")]
+
+
 def page_accueil():
     base = ""
     title = "Brikma Construction — Entrepreneur général à Laval, Montréal et Rive-Nord | Licence RBQ"
     desc = ("Entrepreneur général licencié RBQ : rénovation résidentielle et commerciale, construction neuve, agrandissement "
             "et maçonnerie à Laval, Montréal, l'Ouest-de-Montréal, la Rive-Nord et Lanaudière. Soumission gratuite.")
-    steps = "\n      ".join(f'<li class="step reveal"><h3>{t}</h3><p>{d}</p></li>' for t, d in PROCESS)
+    steps = "\n        ".join(f'<li class="step reveal"><div><h3>{t}</h3><p>{d}</p></div></li>' for t, d in PROCESS)
+    svc = "\n      ".join(
+        f'''<article class="svc-card reveal"><img src="images/realisations/{ph}-min.jpg" alt="{t} — Brikma Construction" loading="lazy">
+        <div class="svc-body"><span class="round-icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p><a class="more" href="#contact">Demander un prix {icon("arrow")}</a></div></article>'''
+        for i, t, d, ph in SERVICES_PHOTO)
+    aussi = "".join(f"<li>{icon(i)} {t}</li>" for i, t in SERVICES_AUSSI)
+    checks = "".join(f"<li>{icon('check')} {t}</li>" for t in
+                     ["Visite gratuite sur place", "Prix détaillé poste par poste", "Échéancier écrit",
+                      "Chantier propre chaque jour", "Suivi régulier", "Travaux garantis"])
     return head(title, desc, "/", base, [business_ld(), faq_ld(FAQ_ACCUEIL)]) + header(base) + f"""
 <section class="hero">
-  <div class="container hero-grid">
-    <div>
-      <span class="eyebrow">Entrepreneur général · Licence RBQ</span>
-      <h1>Construire et rénover, <em>bien fait du premier coup.</em></h1>
-      <p class="hero-lead">Rénovation résidentielle et commerciale, construction neuve, agrandissement — et notre propre division maçonnerie. Un seul responsable, du premier appel à la remise des clés.</p>
+  <div class="hero-photo"><img src="images/realisations/restauration-pierre-echafaudage.jpg" alt="Restauration de maçonnerie de pierre par Brikma Construction" width="1200" height="1600" fetchpriority="high"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <span class="badge-offer"><span>Gratuit</span> Visite et soumission</span>
+      <h1>Entrepreneur général et <em>maçonnerie</em> dans le Grand Montréal</h1>
+      <p class="hero-lead">Rénovation résidentielle et commerciale, construction neuve, agrandissement, brique et pierre. Un seul responsable, du premier appel à la remise des clés.</p>
       <div class="hero-actions">
-        <a href="#contact" class="btn btn-primary">{icon("doc")} Demander une soumission</a>
-        <a href="tel:{TEL_LINK}" class="btn btn-ghost">{icon("phone")} {TEL}</a>
+        <a href="tel:{TEL_LINK}" class="btn btn-primary">{icon("phone")} Appelez : {TEL}</a>
+        <a href="#contact" class="btn btn-light">{icon("doc")} Soumission en ligne</a>
       </div>
       <ul class="hero-proof">
-        <li>{icon("check")} Soumission gratuite</li>
+        <li>{icon("check")} Licence RBQ {RBQ}</li>
         <li>{icon("check")} Travaux assurés</li>
         <li>{icon("check")} Français et anglais</li>
       </ul>
     </div>
-    <div class="hero-media">
-      <img src="{HERO_IMG}" alt="Restauration de maçonnerie de pierre par Brikma Construction" width="1000" height="1100" fetchpriority="high">
-      <div class="hero-card">
-        <span class="hero-card-icon">{icon("shield")}</span>
-        <div><strong>Licence RBQ</strong><span>{RBQ}</span></div>
-      </div>
+    <div class="promo-row">
+      <a class="promo promo-red reveal" href="#contact"><span class="promo-icon">{icon("doc")}</span><h3>Soumission gratuite</h3><p>Nous venons voir les travaux et vous remettons un prix détaillé, sans engagement.</p><strong>Réponse en 24 h</strong></a>
+      <a class="promo promo-yellow reveal" href="#services"><span class="promo-icon">{icon("brick")}</span><h3>Division maçonnerie</h3><p>Brique, pierre, joints, linteaux et cheminées faits par notre propre équipe.</p><strong>Pas de sous-traitant</strong></a>
     </div>
   </div>
 </section>
 
-<section class="trust" aria-label="Nos engagements">
+<section id="a-propos">
   <div class="container">
-    <div class="trust-grid">
-      <div class="trust-item">{icon("shield")}<div><strong>Licencié RBQ</strong><span>Entrepreneur général, assuré</span></div></div>
-      <div class="trust-item">{icon("doc")}<div><strong>Prix détaillé</strong><span>Poste par poste, sans surprise</span></div></div>
-      <div class="trust-item">{icon("clock")}<div><strong>Réponse en 24 h</strong><span>Jours ouvrables</span></div></div>
-      <div class="trust-item">{icon("user")}<div><strong>Un seul responsable</strong><span>Du début à la fin</span></div></div>
+    <div class="about-grid">
+      <div class="about-box reveal">
+        <div><div class="big">RBQ</div><strong>Entrepreneur général licencié</strong></div>
+        <p>Licence {RBQ}. Assuré, et vérifiable sur le site de la Régie du bâtiment du Québec.</p>
+      </div>
+      <div class="about-text reveal">
+        <span class="pill">À propos</span>
+        <h2 style="margin-top:18px">Brikma Construction gère votre projet de A à Z et fait elle-même la maçonnerie.</h2>
+        <p>Établis à Laval, nous travaillons pour les propriétaires, les gestionnaires d'immeubles et les commerces de Montréal, de la Rive-Nord, de l'Ouest-de-Montréal et de Lanaudière. Prix clair, communication honnête et travail soigné sur chaque chantier.</p>
+      </div>
+    </div>
+    <div class="about-bottom">
+      <div class="about-photo reveal"><img src="images/realisations/mur-brique-arriere-apres-min.jpg" alt="Mur de brique arrière refait par Brikma Construction" loading="lazy"></div>
+      <div class="feature reveal"><span class="round-icon">{icon("doc")}</span><h3>Prix détaillé</h3><p>Une soumission poste par poste, sans surprise : vous savez ce que vous payez.</p></div>
+      <div class="feature reveal"><span class="round-icon">{icon("bolt")}</span><h3>Rapide et fiable</h3><p>Réponse en 24 heures ouvrables et échéancier écrit dès la soumission.</p></div>
     </div>
   </div>
 </section>
 
-<section id="services" class="dark" style="margin-top:96px">
+<section id="services" class="cream">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Nos services</span>
-      <h2>Un entrepreneur général, deux expertises</h2>
-      <p>Nous gérons votre projet de A à Z et nous faisons nous-mêmes les travaux de maçonnerie.</p>
+    <div class="section-head center reveal">
+      <span class="pill">Nos services</span>
+      <h2>Rénovation, construction et maçonnerie</h2>
+      <p>Un entrepreneur général avec sa propre division maçonnerie.</p>
     </div>
-    <div class="division">
-      <div class="division-head"><span class="division-tag">Division 1</span><h3>Entrepreneur général</h3></div>
-      <div class="services-grid">
-        {service_cards(SERVICES_GENERAL)}
+    <div class="svc-grid">
+      {svc}
+    </div>
+    <ul class="svc-also" aria-label="Autres services">{aussi}</ul>
+  </div>
+</section>
+
+<section id="pourquoi">
+  <div class="container">
+    <div class="why-box reveal">
+      <div class="why-head">
+        <div><span class="pill pill-dark">Pourquoi Brikma</span><h2>Pourquoi choisir Brikma Construction</h2></div>
+        <p>Un entrepreneur licencié, joignable et transparent, pour vos travaux résidentiels et commerciaux.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num">RBQ</div><span>Licencié et assuré</span><small>{RBQ}</small></div>
+        <div class="stat"><div class="num">24<em>h</em></div><span>Réponse rapide</span><small>Jours ouvrables</small></div>
+        <div class="stat"><div class="num">5</div><span>Régions desservies</span><small>Du Grand Montréal à Lanaudière</small></div>
+        <div class="stat"><div class="num">FR<em>/</em>EN</div><span>Service bilingue</span><small>Français et anglais</small></div>
       </div>
     </div>
-    <div class="division">
-      <div class="division-head"><span class="division-tag">Division 2</span><h3>Maçonnerie spécialisée</h3></div>
-      <div class="services-grid">
-        {service_cards(SERVICES_MACONNERIE)}
+    <div class="why-photo reveal">
+      <img src="images/realisations/remplacement-pierres-corniche.jpg" alt="Remplacement de pierres sous une corniche" loading="lazy">
+      <div class="why-cards">
+        <div class="why-card"><span class="round-icon">{icon("user")}</span><h3>Un seul responsable</h3><p>Un interlocuteur du début à la fin.</p></div>
+        <div class="why-card"><span class="round-icon">{icon("shield")}</span><h3>Travail garanti</h3><p>Un défaut lié à notre travail ? Nous revenons le corriger.</p></div>
+        <div class="why-card"><span class="round-icon">{icon("broom")}</span><h3>Chantier propre</h3><p>Nous protégeons et nettoyons chaque jour.</p></div>
       </div>
     </div>
   </div>
@@ -559,31 +610,35 @@ def page_accueil():
 
 <section id="processus">
   <div class="container">
-    <div class="section-head center reveal">
-      <span class="eyebrow">Comment ça marche</span>
-      <h2>Votre projet en 4 étapes</h2>
+    <div class="approach-photo reveal"><img src="images/realisations/demontage-parement-pierre.jpg" alt="Démontage d'un parement de pierre" loading="lazy"></div>
+    <div class="approach-grid">
+      <div class="reveal">
+        <span class="pill">Notre façon de faire</span>
+        <h2 style="margin-top:18px">Plus qu'un entrepreneur : un service complet, du premier appel à la fin des travaux</h2>
+        <p>Nous combinons gestion de projet, équipe de maçonnerie et sous-traitants qualifiés pour que chaque projet dure.</p>
+        <ul class="checks">{checks}</ul>
+        <a href="#contact" class="btn btn-primary">Obtenir une soumission gratuite</a>
+      </div>
+      <ol class="steps">
+        {steps}
+      </ol>
     </div>
-    <ol class="steps">
-      {steps}
-    </ol>
   </div>
 </section>
+
+<div class="band">
+  <div class="container band-inner">
+    <div>
+      <h2>Vous avez travaillé avec nous ?</h2>
+      <p>Votre avis aide d'autres propriétaires à choisir leur entrepreneur. Écrivez-nous en quelques mots.</p>
+    </div>
+    <a href="mailto:{EMAIL}?subject=Mon%20avis%20sur%20Brikma%20Construction" class="btn btn-ghost">{icon("star")} Donner mon avis</a>
+  </div>
+</div>
 
 {zones_section(base)}
 
-<section style="padding-top:0">
-  <div class="container">
-    <div class="reviews-box reveal">
-      <div>
-        <h2>Vous avez travaillé avec nous ?</h2>
-        <p>Votre avis aide d'autres propriétaires à choisir leur entrepreneur. Écrivez-nous ou laissez un avis sur Google.</p>
-      </div>
-      <a href="mailto:{EMAIL}?subject=Mon%20avis%20sur%20Brikma%20Construction" class="btn btn-ghost">{icon("star")} Donner mon avis</a>
-    </div>
-  </div>
-</section>
-
-<div class="stone">{faq_block(FAQ_ACCUEIL)}</div>
+{faq_block(FAQ_ACCUEIL)}
 
 {contact_section()}
 """ + footer(base)
@@ -593,6 +648,7 @@ def page_secteur(s):
     base = "../../"
     path = f"/secteurs/{s['slug']}/"
     villes = "".join(f"<li>{v}</li>" for v in s["villes"])
+    photo = SECTEUR_PHOTO.get(s["slug"], "mur-brique-arriere-apres")
     prose = "\n        ".join(f"<h2>{t}</h2>\n        <p>{p}</p>" for t, p in s["sections"])
     general = ", ".join(t.lower() for _, t, _ in SERVICES_GENERAL[:4])
     breadcrumb_ld = {
@@ -609,45 +665,46 @@ def page_secteur(s):
         "areaServed": [{"@type": "Place", "name": v} for v in [s["nom"]] + s["villes"]],
     }
     return head(s["title"], s["desc"], path, base, [business_ld(), service_ld, breadcrumb_ld, faq_ld(s["faq"])]) + header(base) + f"""
-<div class="container breadcrumb"><a href="{base}">Accueil</a> › {s["nom"]}</div>
 <section class="page-hero">
-  <div class="container">
-    <span class="eyebrow">Secteur desservi</span>
+  <div class="hero-photo"><img src="{base}images/realisations/{photo}.jpg" alt="Chantier de Brikma Construction" fetchpriority="high"></div>
+  <div class="container"><div class="page-hero-inner">
+    <div class="breadcrumb"><a href="{base}">Accueil</a> › {s["nom"]}</div>
+    <span class="badge-offer"><span>Gratuit</span> Visite et soumission</span>
     <h1>{s["h1"]}</h1>
     <p class="hero-lead">{s["lead"]}</p>
     <div class="hero-actions">
-      <a href="#contact" class="btn btn-primary">{icon("doc")} Soumission gratuite</a>
-      <a href="tel:{TEL_LINK}" class="btn btn-ghost">{icon("phone")} {TEL}</a>
+      <a href="tel:{TEL_LINK}" class="btn btn-primary">{icon("phone")} Appelez : {TEL}</a>
+      <a href="#contact" class="btn btn-light">{icon("doc")} Soumission en ligne</a>
     </div>
     <ul class="cities" aria-label="Villes et quartiers desservis">{villes}</ul>
-  </div>
+  </div></div>
 </section>
 
-<section style="padding-top:0">
+<section>
   <div class="container prose-grid">
     <div class="prose reveal">
         {prose}
         <h2>Tous nos services {s["lieu"]}</h2>
         <ul>
-          <li>{general.capitalize()}</li>
-          <li>Rénovation extérieure : revêtement, fenêtres, portes, isolation</li>
-          <li>Maçonnerie : briquetage, pierre, crépi, cheminées, joints, linteaux</li>
+          <li>{icon("check")} {general.capitalize()}</li>
+          <li>{icon("check")} Rénovation extérieure : revêtement, fenêtres, portes, isolation</li>
+          <li>{icon("check")} Maçonnerie : briquetage, pierre, crépi, cheminées, joints, linteaux</li>
         </ul>
     </div>
     <aside class="side-card reveal">
       <h3>Un projet {s["lieu"]} ?</h3>
       <p>Visite et soumission gratuites. Licence RBQ {RBQ}.</p>
       <a href="#contact" class="btn btn-primary">Demander une soumission</a>
-      <a href="tel:{TEL_LINK}" class="btn btn-light">{icon("phone")} {TEL}</a>
+      <a href="tel:{TEL_LINK}" class="btn btn-ghost">{icon("phone")} {TEL}</a>
     </aside>
   </div>
 </section>
 
 {media_section(s["slug"], titre=f"Nos chantiers", sous=f"Photos et vidéos de nos travaux {s['lieu']} et dans les environs.")}
 
-{faq_block(s["faq"], titre=f"Questions sur nos travaux {s['lieu']}")}
+<div class="cream">{faq_block(s["faq"], titre=f"Questions sur nos travaux {s['lieu']}")}</div>
 
-{zones_section(base, exclude=s["slug"])}
+{zones_section(base, exclude=s["slug"]).replace('class="cream"', '', 1)}
 
 {contact_section()}
 """ + footer(base)
@@ -658,15 +715,15 @@ def page_404():
     return head("Page introuvable | Brikma Construction", "Cette page n'existe pas.", "/404", base, []).replace(
         '<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">') + header(base) + f"""
 <section class="page-hero">
-  <div class="container">
-    <span class="eyebrow">Erreur 404</span>
+  <div class="container"><div class="page-hero-inner" style="padding-top:72px">
+    <span class="pill pill-dark">Erreur 404</span>
     <h1>Cette page n'existe pas.</h1>
     <p class="hero-lead">Le lien est peut-être ancien. Revenez à l'accueil ou appelez-nous.</p>
     <div class="hero-actions">
       <a href="/" class="btn btn-primary">Retour à l'accueil</a>
-      <a href="tel:{TEL_LINK}" class="btn btn-ghost">{icon("phone")} {TEL}</a>
+      <a href="tel:{TEL_LINK}" class="btn btn-light">{icon("phone")} {TEL}</a>
     </div>
-  </div>
+  </div></div>
 </section>
 """ + footer(base)
 
